@@ -5,6 +5,7 @@ import {  createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Layout from './components/common/Layout';
 import Home from './components/Home';
 import Menu from './components/menu/Menu';
+import Register from './components/user/Register';
 
 function App() {
  
@@ -14,7 +15,8 @@ function App() {
       element:<Layout />,
       children:[
         {index: true, element:<Home />},
-        {path: "menu", element:<Menu />}
+        {path: "menu", element:<Menu />},
+        {path: "register", element: <Register />}
       ]
     }
   ]);

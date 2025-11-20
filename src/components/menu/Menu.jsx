@@ -5,10 +5,42 @@ function Menu() {
   const [menu, setMenu] = useState(null);
   const [categories, setCategories]=  useState(null);
 
-  const fetchMenu= ()=> {
-    fetch("http://localhost:8080/products")
-    .then(res=>res.json())
-    .then((data) => setMenu(data));
+  const fetchMenu= (choice,payload)=> {
+    if(choice){
+
+      switch(choice){
+        case "BETWEEN":
+          fetch(`http://localhost:8080/product/search/findByPriceBetween?sp=${payload.sp}&ep=${payload.ep}`)
+          .then(res=> res.json())
+          .then(data=> setMenu(data._embedded.products))
+          .catch(error=> console.log(error))
+          break;
+
+        case "SORT-BY-PRICE":
+          if(payload.order=="ASC"){
+            fetch("http://localhost:8080/product/search/findByOrderByPriceAsc")
+            .then(res=> res.json())
+            .then(data=> setMenu(data._embedded.products))
+            .catch((error)=> console.log(error));
+
+          }
+          if(payload.order=="DESC"){
+             fetch("http://localhost:8080/product/search/findByOrderByPriceDesc")
+            .then(res=> res.json())
+            .then(data=> setMenu(data._embedded.products))
+            .catch((error)=> console.log(error));
+          }
+          break;
+        default:
+          console.log("Invalid argumet givan to fetchMenu")
+      }
+
+    }else{
+
+      fetch("http://localhost:8080/products")
+      .then(res=>res.json())
+      .then((data) => setMenu(data));
+    }
   }
 
   const fetchCategories =() =>{
@@ -17,16 +49,29 @@ function Menu() {
     .then(data=> setCategories(data["_embedded"] ["categories"]))
   }
 
+  const fetchProductByCategory = (link) => {
+    fetch(link)
+    .then((res) => res.json())
+    .then((data) => setMenu(data._embedded.products));
+  }
+
 useEffect(() => {
   fetchMenu();
   fetchCategories();
 },[])
   return (
     <>
+     {/* Categories */}
+     <h5 onClick={() => fetchMenu()}>All Menu</h5>
+     <h5 onClick={() => fetchMenu("BETWEEN",{sp:500,ep:1000})}>500-1000</h5>
+     <h5 onClick={() => fetchMenu("BETWEEN",{sp:10000,ep:20000})}>10000-20000</h5>
+     <h5 onClick={() => fetchMenu("SORT-BY-PRICE",{order:"ASC"})}>Sort by price low to high</h5>
+     <h5 onClick={() => fetchMenu("SORT-BY-PRICE",{order:"DESC"})}>Sort by price high to low</h5>
+
     <div className="container">
       <div className="row">
-        {categories && categories.map((c) => <div className='col'>
-          <p>{c.name}</p>
+        {categories && categories.map((c) => <div className='col' onClick={() => fetchProductByCategory(c._links.products.href)(c._links.products.href)}>
+          <p>{c.name} </p>
         </div>)}
       </div>
     </div>

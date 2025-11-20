@@ -30,8 +30,8 @@ function Navbar() {
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" to={""}>
-                About
+              <Link className="nav-link" to={"/register"}>
+                Register
               </Link>
             </li>
             <li className="nav-item">
@@ -39,6 +39,7 @@ function Navbar() {
                 Contact
               </Link>
             </li>
+
           </ul>
         </div>
       </div>
